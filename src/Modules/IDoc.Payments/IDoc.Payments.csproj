@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Shared\IDoc.BuildingBlocks\IDoc.BuildingBlocks.csproj" />
+    <ProjectReference Include="..\..\Shared\IDoc.Contracts\IDoc.Contracts.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/host/">
+    <Project Path="src/Hosts/IDoc.Core.Api/IDoc.Core.Api.csproj" />
+  </Folder>
+  <Folder Name="/modules/">
+    <Project Path="src/Modules/IDoc.Identity/IDoc.Identity.csproj" />
+    <Project Path="src/Modules/IDoc.Payments/IDoc.Payments.csproj" />
+  </Folder>
+  <Folder Name="/shared/">
+    <Project Path="src/Shared/IDoc.BuildingBlocks/IDoc.BuildingBlocks.csproj" />
+    <Project Path="src/Shared/IDoc.Contracts/IDoc.Contracts.csproj" />
+  </Folder>
+</Solution>

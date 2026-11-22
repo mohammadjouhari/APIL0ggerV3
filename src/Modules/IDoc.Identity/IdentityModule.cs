@@ -1,0 +1,35 @@
+using IDoc.BuildingBlocks.Hosting;
+using IDoc.BuildingBlocks.Persistence;
+using IDoc.Identity.Admin;
+using IDoc.Identity.Endpoints;
+using IDoc.Identity.Persistence;
+using Microsoft.AspNetCore.Routing;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace IDoc.Identity;
+
+public static class IdentityModule
+{
+    public static IServiceCollection AddIdentityModule(this IServiceCollection services, IConfiguration configuration)
+    {
+        services.AddModuleDbContext<IdentityDbContext>(configuration, "Identity", IdentityDbContext.Schema);
+        services.AddHealthChecks().AddDbContextCheck<IdentityDbContext>("identity-db");
+
+        return services;
+    }
+
+    public static IEndpointRouteBuilder MapIdentityModule(this IEndpointRouteBuilder app) =>
+        app.MapModule(
+            "identity",
+            mapPublic: ReferenceDataEndpoints.Map,
+            mapAdmin: RoleAdminEndpoints.Map);
+
+    public static async Task MigrateIdentityDatabaseAsync(this IServiceProvider services, CancellationToken cancellationToken = default)
+    {
+        await using var scope = services.CreateAsyncScope();
+        var database = scope.ServiceProvider.GetRequiredService<IdentityDbContext>();
+        await database.Database.MigrateAsync(cancellationToken);
+    }
+}
