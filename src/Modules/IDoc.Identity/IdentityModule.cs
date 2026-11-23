@@ -1,8 +1,8 @@
 using IDoc.BuildingBlocks.Hosting;
 using IDoc.BuildingBlocks.Persistence;
 using IDoc.Identity.Admin;
-using IDoc.Identity.Endpoints;
 using IDoc.Identity.Persistence;
+using IDoc.Identity.Services;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -16,15 +16,14 @@ public static class IdentityModule
     {
         services.AddModuleDbContext<IdentityDbContext>(configuration, "Identity", IdentityDbContext.Schema);
         services.AddHealthChecks().AddDbContextCheck<IdentityDbContext>("identity-db");
+        services.AddScoped<IReferenceDataService, ReferenceDataService>();
+        services.AddControllers().AddApplicationPart(typeof(IdentityModule).Assembly);
 
         return services;
     }
 
     public static IEndpointRouteBuilder MapIdentityModule(this IEndpointRouteBuilder app) =>
-        app.MapModule(
-            "identity",
-            mapPublic: ReferenceDataEndpoints.Map,
-            mapAdmin: RoleAdminEndpoints.Map);
+        app.MapModule("identity", mapAdmin: RoleAdminEndpoints.Map);
 
     public static async Task MigrateIdentityDatabaseAsync(this IServiceProvider services, CancellationToken cancellationToken = default)
     {
