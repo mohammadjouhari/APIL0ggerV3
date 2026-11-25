@@ -13,5 +13,8 @@
     <ProjectReference Include="..\..\Shared\IDoc.BuildingBlocks\IDoc.BuildingBlocks.csproj" />
     <ProjectReference Include="..\..\Shared\IDoc.Contracts\IDoc.Contracts.csproj" />
   </ItemGroup>
+<ItemGroup>
+  <InternalsVisibleTo Include="IDoc.Core.Api" />
+</ItemGroup>
 
 </Project>
