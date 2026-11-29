@@ -318,16 +318,25 @@ internal sealed class IdentityAuthService : IIdentityAuthService
             ExpiresAt = now.AddDays(refreshTokenDays)
         }, ct);
 
-        var (accessToken, expiresAt) = GenerateAccessToken(user, sessionId, now);
+        var roleCodes = await (
+            from pra in _dbContext.PlatformRoleAssignments.AsNoTracking()
+            join r in _dbContext.Roles.AsNoTracking() on pra.RoleId equals r.Id
+            where pra.UserId == user.Id
+            select r.Code
+        ).Distinct().ToListAsync(ct);
+
+
+
+        var (accessToken, expiresAt) = GenerateAccessToken(user, sessionId, now, roleCodes);
         return new AuthTokenResponse(accessToken, rawRefreshToken, expiresAt);
     }
 
     private (string Token, DateTimeOffset ExpiresAt) GenerateAccessToken(
-        User user,
-        Guid sessionId,
-        DateTimeOffset now)
+    User user,
+    Guid sessionId,
+    DateTimeOffset now,
+    IReadOnlyCollection<string> roleCodes)
     {
-
         var jwtSection = _configuration.GetSection("Jwt");
         var rawMinutes = jwtSection["AccessTokenMinutes"];
         var accessTokenMinutes = double.TryParse(
@@ -339,7 +348,14 @@ internal sealed class IdentityAuthService : IIdentityAuthService
             : 60;
 
         var expiresAt = now.AddMinutes(accessTokenMinutes);
-        var contactChannel = user.Contacts.FirstOrDefault()?.Channel.ToString();
+
+
+        var email = user.Contacts
+    .FirstOrDefault(c => c.Channel == ContactChannel.Email)?.Value;
+
+        
+
+
 
         var claims = new List<Claim>
         {
@@ -349,9 +365,17 @@ internal sealed class IdentityAuthService : IIdentityAuthService
             new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
         };
 
-        if (!string.IsNullOrWhiteSpace(contactChannel))
+        if (!string.IsNullOrWhiteSpace(email))
         {
-            claims.Add(new Claim(JwtRegisteredClaimNames.Email, contactChannel));
+            claims.Add(new Claim(JwtRegisteredClaimNames.Email, email));
+        }
+
+        foreach (var roleCode in roleCodes)
+        {
+            if (!string.IsNullOrWhiteSpace(roleCode))
+            {
+                claims.Add(new Claim("role", roleCode));
+            }
         }
 
         return SignJwt(claims, now.UtcDateTime, expiresAt.UtcDateTime, expiresAt);

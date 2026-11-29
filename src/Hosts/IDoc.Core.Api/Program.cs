@@ -1,7 +1,9 @@
 using IDoc.BuildingBlocks.Hosting;
+using IDoc.Core.Api.Controllers;
 using IDoc.Identity;
 using IDoc.Identity.Persistence;
 using IDoc.Identity.Seeder;
+using IDoc.Identity.Services;
 using IDoc.Payments;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.OpenApi;
@@ -29,6 +31,11 @@ builder.Services.AddSwaggerGen(options =>
 builder.AddIDocDefaults();
 builder.Services.AddIdentityModule(builder.Configuration);
 builder.Services.AddPaymentsModule(builder.Configuration);
+builder.Services
+    .AddControllers()
+    .AddApplicationPart(typeof(AdminUsersController).Assembly);
+
+builder.Services.AddScoped<IAdminUserService, AdminUserService>();
 
 var app = builder.Build();
 if (app.Environment.IsDevelopment())
