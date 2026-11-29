@@ -51,6 +51,10 @@ internal sealed class IdentityDbContext(DbContextOptions<IdentityDbContext> opti
         modelBuilder.HasPostgresExtension("citext");
 
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(IdentityDbContext).Assembly);
+        modelBuilder.Entity<SecurityEvent>(entity =>
+        {
+            entity.Property(e => e.Type).HasConversion<int>();
+        });
         modelBuilder.ApplyConfiguration(new OutboxMessageConfiguration());
         modelBuilder.ApplyAuditableConventions();
     }

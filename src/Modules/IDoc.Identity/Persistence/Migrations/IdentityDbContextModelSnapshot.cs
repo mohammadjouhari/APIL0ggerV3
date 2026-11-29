@@ -17,7 +17,7 @@ partial class IdentityDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261122130503_InitialIdentitySchema";
+    public override string LastMigrationId => "20261126151741_FixSecurityEventTypeConstraint";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -848,9 +848,8 @@ partial class IdentityDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("uuid")
                     .HasColumnName("session_id");
 
-                b.Property<string>("Type")
-                    .IsRequired()
-                    .HasColumnType("text")
+                b.Property<int>("Type")
+                    .HasColumnType("integer")
                     .HasColumnName("type");
 
                 b.Property<string>("UserAgent")
@@ -873,7 +872,7 @@ partial class IdentityDbContextModelSnapshot : ModelSnapshot
 
                 b.ToTable("security_events", "identity", t =>
                     {
-                        t.HasCheckConstraint("ck_security_events_type", "type IN ('login_succeeded', 'login_failed', 'logout', 'account_locked', 'password_changed', 'password_reset_requested', 'contact_verified', 'mfa_enabled', 'mfa_disabled', 'session_revoked', 'refresh_token_reused', 'role_granted', 'role_revoked', 'impersonation_started', 'impersonation_ended')");
+                        t.HasCheckConstraint("ck_security_events_type", "type IN ('login_succeeded', 'login_failed', 'logout', 'account_locked', 'password_changed', 'password_reset_requested', 'contact_verified', 'mfa_enabled', 'mfa_disabled', 'session_revoked', 'refresh_token_reused', 'token_refresh_failed', 'refresh_token_null', 'token_refreshed', 'role_granted', 'role_revoked', 'impersonation_started', 'impersonation_ended')");
                     });
             });
 

@@ -1,17 +1,41 @@
 using IDoc.BuildingBlocks.Hosting;
 using IDoc.Identity;
+using IDoc.Identity.Persistence;
+using IDoc.Identity.Seeder;
 using IDoc.Payments;
 using Microsoft.AspNetCore.Identity;
-using IDoc.Identity.Seeder;
-using IDoc.Identity.Persistence;
+using Microsoft.OpenApi;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddControllers();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Name = "Authorization",
+        Description = "Enter your JWT access token",
+        In = ParameterLocation.Header,
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT"
+    });
 
+    options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
+    {
+        [new OpenApiSecuritySchemeReference("Bearer", document)] = []
+    });
+});
 builder.AddIDocDefaults();
 builder.Services.AddIdentityModule(builder.Configuration);
 builder.Services.AddPaymentsModule(builder.Configuration);
 
 var app = builder.Build();
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
 
 app.UseIDocDefaults("core");
 app.MapIdentityModule();
@@ -26,5 +50,7 @@ if (app.Environment.IsDevelopment())
     await LocalPlatformAdminSeeder.SeedAsync(db, hasher);
 
 }
-
+app.UseAuthentication();
+app.UseAuthorization();
+app.MapControllers();
 app.Run();
