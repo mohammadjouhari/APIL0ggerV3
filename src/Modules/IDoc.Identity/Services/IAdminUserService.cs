@@ -392,7 +392,7 @@ namespace IDoc.Identity.Services
             return locale.Trim().ToLowerInvariant() switch
             {
                 "en" or "en-us" or "en-gb" => Locale.En,
-                "ar" or "ar-jo" or "ar-sa" or "ar-ae" => Locale.Ar, // if Locale.Ar exists in your enum
+                "ar" or "ar-jo" or "ar-sa" or "ar-ae" => Locale.Ar,
                 _ => Enum.TryParse<Locale>(locale, ignoreCase: true, out var parsed)
                     ? parsed
                     : throw new ArgumentException($"Unsupported locale '{locale}'.")

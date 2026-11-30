@@ -28,14 +28,20 @@ builder.Services.AddSwaggerGen(options =>
         [new OpenApiSecuritySchemeReference("Bearer", document)] = []
     });
 });
-builder.AddIDocDefaults();
-builder.Services.AddIdentityModule(builder.Configuration);
-builder.Services.AddPaymentsModule(builder.Configuration);
-builder.Services
+    builder.AddIDocDefaults();
+    builder.Services.AddIdentityModule(builder.Configuration);
+    builder.Services.AddPaymentsModule(builder.Configuration);
+    builder.Services
     .AddControllers()
     .AddApplicationPart(typeof(AdminUsersController).Assembly);
 
 builder.Services.AddScoped<IAdminUserService, AdminUserService>();
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddScoped<IFamilyLinkService, FamilyLinkService>();
+builder.Services.AddScoped<IOrganizationService, OrganizationService>();
+
+
+
 
 var app = builder.Build();
 if (app.Environment.IsDevelopment())

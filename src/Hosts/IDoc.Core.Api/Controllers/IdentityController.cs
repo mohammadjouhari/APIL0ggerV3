@@ -12,10 +12,12 @@ namespace IDoc.Core.Api.Controllers;
 public sealed class IdentityController : ControllerBase
 {
     private readonly IIdentityAuthService _identityAuthService;
+    private readonly IFamilyLinkService _familyLinkService;
 
-    public IdentityController(IIdentityAuthService identityAuthService)
+    public IdentityController(IIdentityAuthService identityAuthService, IFamilyLinkService familyLinkService)
     {
         _identityAuthService = identityAuthService;
+        _familyLinkService = familyLinkService;
     }
 
     [HttpPost("login")]
@@ -85,6 +87,63 @@ public sealed class IdentityController : ControllerBase
         }
 
         return Ok(currentUser);
+    }
+
+    [HttpPost("me/family-links")]
+    [Authorize]
+    public async Task<ActionResult<FamilyLinkResponse>> AddFamilyLink(
+        [FromBody] AddFamilyLinkRequest request,
+        CancellationToken ct)
+    {
+        var rawUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        Guid? userId = Guid.TryParse(rawUserId, out var parsedId) ? parsedId : null;
+        if (userId is null)
+        {
+            return Unauthorized(new { message = "Invalid or missing user identifier in token." });
+        }
+
+        var result = await _familyLinkService.AddFamilyLinkAsync(userId.Value, request, ct);
+        if (!result.IsSuccess || result.Link is null)
+        {
+            return result.StatusCode switch
+            {
+                StatusCodes.Status404NotFound => NotFound(new { message = result.ErrorMessage ?? "Target person or user profile not found." }),
+                StatusCodes.Status409Conflict => Conflict(new { message = result.ErrorMessage ?? "An active family link already exists." }),
+                _ => BadRequest(new { message = result.ErrorMessage ?? "Unable to add family link." })
+            };
+        }
+
+        return CreatedAtAction(
+            nameof(EndFamilyLink),
+            new { linkId = result.Link.LinkId },
+            result.Link);
+    }
+
+    [HttpDelete("me/family-links/{linkId:guid}")]
+    [Authorize]
+    public async Task<IActionResult> EndFamilyLink(
+        [FromRoute] Guid linkId,
+        CancellationToken ct)
+    {
+        var rawUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        Guid? userId = Guid.TryParse(rawUserId, out var parsedId) ? parsedId : null;
+        if (userId is null)
+        {
+            return Unauthorized(new { message = "Invalid or missing user identifier in token." });
+        }
+
+        var result = await _familyLinkService.EndFamilyLinkAsync(userId.Value, linkId, ct);
+        if (!result.IsSuccess)
+        {
+            return result.StatusCode switch
+            {
+                StatusCodes.Status404NotFound => NotFound(new { message = result.ErrorMessage ?? "Family link not found." }),
+                StatusCodes.Status409Conflict => Conflict(new { message = result.ErrorMessage ?? "Family link is already ended." }),
+                _ => BadRequest(new { message = result.ErrorMessage ?? "Unable to end family link." })
+            };
+        }
+
+        return NoContent();
     }
 
     private (IPAddress? IpAddress, string? UserAgent) GetRequestMetadata() =>

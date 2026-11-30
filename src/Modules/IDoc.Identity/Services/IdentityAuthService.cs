@@ -115,7 +115,7 @@ internal sealed class IdentityAuthService : IIdentityAuthService
             return AuthResult.Failure(AuthFailureReason.AccountInactive, "User account is not active.");
         }
 
-        var now2 = DateTimeOffset.UtcNow; // or your injected TimeProvider / clock if used in IdentityAuthService
+        var now2 = DateTimeOffset.UtcNow;
         
         var session = new Session
         {
@@ -350,8 +350,7 @@ internal sealed class IdentityAuthService : IIdentityAuthService
         var expiresAt = now.AddMinutes(accessTokenMinutes);
 
 
-        var email = user.Contacts
-    .FirstOrDefault(c => c.Channel == ContactChannel.Email)?.Value;
+        var email = user.Contacts.FirstOrDefault(c => c.Channel == ContactChannel.Email)?.Value;
 
         
 

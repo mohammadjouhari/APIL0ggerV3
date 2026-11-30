@@ -13,7 +13,7 @@ internal sealed class Person : AuditableEntity
     public DateTimeOffset? DeceasedAt { get; set; }
     public DateTimeOffset? DeletedAt { get; set; }
 
-    public List<PersonName> Names { get; } = [];
+    public List<PersonName> Names { get; set; } = [];
     public List<PersonIdentifier> Identifiers { get; } = [];
 }
 
