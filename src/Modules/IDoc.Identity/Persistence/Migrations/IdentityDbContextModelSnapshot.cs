@@ -17,7 +17,7 @@ partial class IdentityDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261126151741_FixSecurityEventTypeConstraint";
+    public override string LastMigrationId => "20261201100446_AddMembershipAndMembershipRoles";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -129,19 +129,11 @@ partial class IdentityDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id")
                     .HasName("pk_memberships");
 
-                b.HasIndex("OrganizationId")
-                    .HasDatabaseName("ix_memberships_organization_id");
-
-                b.HasIndex("UserId", "OrganizationId")
+                b.HasIndex("OrganizationId", "UserId")
                     .IsUnique()
-                    .HasDatabaseName("ix_memberships_user_id_organization_id");
+                    .HasDatabaseName("ix_memberships_organization_id_user_id");
 
-                b.ToTable("memberships", "identity", t =>
-                    {
-                        t.HasCheckConstraint("ck_memberships_period", "ended_on IS NULL OR started_on IS NULL OR ended_on >= started_on");
-
-                        t.HasCheckConstraint("ck_memberships_status", "status IN ('invited', 'active', 'suspended', 'ended')");
-                    });
+                b.ToTable("memberships", "identity");
             });
 
         modelBuilder.Entity("IDoc.Identity.Domain.Access.MembershipRole", b =>
@@ -156,9 +148,6 @@ partial class IdentityDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("MembershipId", "RoleId")
                     .HasName("pk_membership_roles");
-
-                b.HasIndex("RoleId")
-                    .HasDatabaseName("ix_membership_roles_role_id");
 
                 b.ToTable("membership_roles", "identity");
             });
@@ -2425,23 +2414,6 @@ partial class IdentityDbContextModelSnapshot : ModelSnapshot
                     });
             });
 
-        modelBuilder.Entity("IDoc.Identity.Domain.Access.Membership", b =>
-            {
-                b.HasOne("IDoc.Identity.Domain.Organizations.Organization", null)
-                    .WithMany()
-                    .HasForeignKey("OrganizationId")
-                    .OnDelete(DeleteBehavior.Restrict)
-                    .IsRequired()
-                    .HasConstraintName("fk_memberships_organizations_organization_id");
-
-                b.HasOne("IDoc.Identity.Domain.Accounts.User", null)
-                    .WithMany()
-                    .HasForeignKey("UserId")
-                    .OnDelete(DeleteBehavior.Restrict)
-                    .IsRequired()
-                    .HasConstraintName("fk_memberships_users_user_id");
-            });
-
         modelBuilder.Entity("IDoc.Identity.Domain.Access.MembershipRole", b =>
             {
                 b.HasOne("IDoc.Identity.Domain.Access.Membership", null)
@@ -2450,13 +2422,6 @@ partial class IdentityDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired()
                     .HasConstraintName("fk_membership_roles_memberships_membership_id");
-
-                b.HasOne("IDoc.Identity.Domain.Access.Role", null)
-                    .WithMany()
-                    .HasForeignKey("RoleId")
-                    .OnDelete(DeleteBehavior.Restrict)
-                    .IsRequired()
-                    .HasConstraintName("fk_membership_roles_roles_role_id");
             });
 
         modelBuilder.Entity("IDoc.Identity.Domain.Access.PlatformRoleAssignment", b =>

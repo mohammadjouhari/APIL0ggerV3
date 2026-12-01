@@ -82,32 +82,30 @@ internal sealed class MembershipConfiguration : IEntityTypeConfiguration<Members
 {
     public void Configure(EntityTypeBuilder<Membership> builder)
     {
-        builder.ToTable("memberships", table =>
-        {
-            table.HasEnumCheck<Membership, MembershipStatus>("status");
-            table.HasCheckConstraint(
-                "ck_memberships_period",
-                "ended_on IS NULL OR started_on IS NULL OR ended_on >= started_on");
-        });
+        builder.ToTable("memberships", "identity");
 
-        builder.Property(membership => membership.Status).HasSnakeCaseEnum();
+        builder.HasKey(x => x.Id);
 
-        builder.HasOne<User>()
-            .WithMany()
-            .HasForeignKey(membership => membership.UserId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Property(x => x.Id).HasColumnName("id");
+        builder.Property(x => x.UserId).HasColumnName("user_id").IsRequired();
+        builder.Property(x => x.OrganizationId).HasColumnName("organization_id").IsRequired();
+        //builder.Property(x => x.Status).HasColumnName("status").IsRequired();
 
-        builder.HasOne<Organization>()
-            .WithMany()
-            .HasForeignKey(membership => membership.OrganizationId)
-            .OnDelete(DeleteBehavior.Restrict);
+            builder.Property(x => x.Status)
+        .HasColumnName("status")
+        .HasConversion(
+            v => v.ToString().ToLowerInvariant(),
+            v => Enum.Parse<MembershipStatus>(v, ignoreCase: true))
+        .IsRequired();
 
-        builder.HasMany(membership => membership.Roles)
-            .WithOne()
-            .HasForeignKey(grant => grant.MembershipId)
-            .OnDelete(DeleteBehavior.Cascade);
+        builder.Property(x => x.StartedOn).HasColumnName("started_on");
+        builder.Property(x => x.EndedOn).HasColumnName("ended_on");
+        builder.Property(x => x.CreatedAt).HasColumnName("created_at").IsRequired();
+        builder.Property(x => x.CreatedBy).HasColumnName("created_by");
+        builder.Property(x => x.UpdatedAt).HasColumnName("updated_at").IsRequired();
+        builder.Property(x => x.UpdatedBy).HasColumnName("updated_by");
 
-        builder.HasIndex(membership => new { membership.UserId, membership.OrganizationId }).IsUnique();
+        builder.HasIndex(x => new { x.OrganizationId, x.UserId }).IsUnique();
     }
 }
 
@@ -115,13 +113,17 @@ internal sealed class MembershipRoleConfiguration : IEntityTypeConfiguration<Mem
 {
     public void Configure(EntityTypeBuilder<MembershipRole> builder)
     {
-        builder.ToTable("membership_roles");
-        builder.HasKey(grant => new { grant.MembershipId, grant.RoleId });
+        builder.ToTable("membership_roles", "identity");
 
-        builder.HasOne<Role>()
-            .WithMany()
-            .HasForeignKey(grant => grant.RoleId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.HasKey(x => new { x.MembershipId, x.RoleId });
+
+        builder.Property(x => x.MembershipId).HasColumnName("membership_id").IsRequired();
+        builder.Property(x => x.RoleId).HasColumnName("role_id").IsRequired();
+
+        builder.HasOne<Membership>()
+            .WithMany(m => m.Roles)
+            .HasForeignKey(x => x.MembershipId)
+            .OnDelete(DeleteBehavior.Cascade);
     }
 }
 

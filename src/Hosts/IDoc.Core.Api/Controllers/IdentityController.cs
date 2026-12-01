@@ -1,9 +1,11 @@
-﻿using System.Net;
-using System.Security.Claims;
+﻿using IDoc.BuildingBlocks.Security;
 using IDoc.Contracts.Identity;
+using IDoc.Contracts.PlatformAdmins;
 using IDoc.Identity.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Net;
+using System.Security.Claims;
 
 namespace IDoc.Core.Api.Controllers;
 
@@ -14,10 +16,14 @@ public sealed class IdentityController : ControllerBase
     private readonly IIdentityAuthService _identityAuthService;
     private readonly IFamilyLinkService _familyLinkService;
 
-    public IdentityController(IIdentityAuthService identityAuthService, IFamilyLinkService familyLinkService)
+    private readonly IPlatformAdminService _platformAdminService;
+
+    public IdentityController(IIdentityAuthService identityAuthService, IFamilyLinkService familyLinkService, IPlatformAdminService platformAdminService)
     {
         _identityAuthService = identityAuthService;
         _familyLinkService = familyLinkService;
+        _platformAdminService = platformAdminService;
+
     }
 
     [HttpPost("login")]
@@ -144,6 +150,61 @@ public sealed class IdentityController : ControllerBase
         }
 
         return NoContent();
+    }
+
+    [HttpPost("platform-admins")]
+    [Authorize(Policy = AuthPolicies.PlatformAdmin)]
+    [ProducesResponseType(typeof(PlatformAdminResponse), StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GrantPlatformAdmin(
+        [FromBody] GrantPlatformAdminRequest request,
+        CancellationToken cancellationToken)
+    {
+        var actorId = GetActorId();
+        var result = await _platformAdminService.GrantAsync(request.UserId, actorId, cancellationToken);
+
+        if (!result.IsSuccess)
+        {
+            return StatusCode(
+                result.StatusCode,
+                new { message = result.ErrorMessage });
+        }
+
+        return CreatedAtAction(
+            nameof(GrantPlatformAdmin),
+            new { userId = result.Value!.UserId },
+            result.Value);
+    }
+
+    [HttpDelete("platform-admins/{userId:guid}")]
+    [Authorize(Policy = AuthPolicies.PlatformAdmin)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> RevokePlatformAdmin(
+        [FromRoute] Guid userId,
+        CancellationToken cancellationToken)
+    {
+        var actorId = GetActorId();
+        var result = await _platformAdminService.RevokeAsync(userId, actorId, cancellationToken);
+
+        if (!result.IsSuccess)
+        {
+            return StatusCode(
+                result.StatusCode,
+                new { message = result.ErrorMessage });
+        }
+
+        return NoContent();
+    }
+
+    private Guid? GetActorId()
+    {
+        var rawId = User.FindFirstValue(ClaimTypes.NameIdentifier)
+            ?? User.FindFirstValue("sub");
+
+        return Guid.TryParse(rawId, out var id) ? id : null;
     }
 
     private (IPAddress? IpAddress, string? UserAgent) GetRequestMetadata() =>

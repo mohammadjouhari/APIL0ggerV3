@@ -39,9 +39,9 @@ builder.Services.AddScoped<IAdminUserService, AdminUserService>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<IFamilyLinkService, FamilyLinkService>();
 builder.Services.AddScoped<IOrganizationService, OrganizationService>();
+builder.Services.AddScoped<IMembershipService, MembershipService>();
 
-
-
+builder.Services.AddScoped<IPlatformAdminService, PlatformAdminService>();
 
 var app = builder.Build();
 if (app.Environment.IsDevelopment())
