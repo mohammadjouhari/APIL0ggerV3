@@ -40,6 +40,8 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<IFamilyLinkService, FamilyLinkService>();
 builder.Services.AddScoped<IOrganizationService, OrganizationService>();
 builder.Services.AddScoped<IMembershipService, MembershipService>();
+builder.Services.AddScoped<ISecurityEventQueryService, SecurityEventQueryService>();
+
 
 builder.Services.AddScoped<IPlatformAdminService, PlatformAdminService>();
 

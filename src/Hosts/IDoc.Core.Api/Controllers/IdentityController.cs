@@ -1,6 +1,7 @@
 ﻿using IDoc.BuildingBlocks.Security;
 using IDoc.Contracts.Identity;
 using IDoc.Contracts.PlatformAdmins;
+using IDoc.Contracts.SecurityEvents;
 using IDoc.Identity.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -18,11 +19,14 @@ public sealed class IdentityController : ControllerBase
 
     private readonly IPlatformAdminService _platformAdminService;
 
-    public IdentityController(IIdentityAuthService identityAuthService, IFamilyLinkService familyLinkService, IPlatformAdminService platformAdminService)
+    ISecurityEventQueryService _securityEventQueryService;
+
+    public IdentityController(IIdentityAuthService identityAuthService, IFamilyLinkService familyLinkService, IPlatformAdminService platformAdminService, ISecurityEventQueryService securityEventQueryService)
     {
         _identityAuthService = identityAuthService;
         _familyLinkService = familyLinkService;
         _platformAdminService = platformAdminService;
+        _securityEventQueryService = securityEventQueryService;
 
     }
 
@@ -198,6 +202,36 @@ public sealed class IdentityController : ControllerBase
 
         return NoContent();
     }
+
+
+
+
+    [HttpGet("admin/security-events")]
+    [Authorize(Policy = AuthPolicies.PlatformAdmin)]
+    [ProducesResponseType(typeof(SecurityEventsListResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<IActionResult> GetSecurityEvents(
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 50,
+        CancellationToken cancellationToken = default)
+    {
+        var result = await _securityEventQueryService.GetSecurityEventsAsync(
+            page,
+            pageSize,
+            cancellationToken);
+
+        if (!result.IsSuccess)
+        {
+            return StatusCode(
+                result.StatusCode,
+                new { message = result.ErrorMessage });
+        }
+
+        return Ok(result.Value);
+    }
+
 
     private Guid? GetActorId()
     {
