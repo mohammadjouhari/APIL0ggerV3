@@ -1,0 +1,8 @@
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: buffer-20m
+spec:
+  buffering:
+    maxRequestBodyBytes: 20971520
+    memRequestBodyBytes: 1048576
