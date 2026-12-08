@@ -1,0 +1,27 @@
+name: deploy
+
+on:
+  push:
+    branches: [dev, stg, prod]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy:
+    uses: iDocHealthOrg/idoc-ci/.github/workflows/_deploy_dotnet.yml@main
+    with:
+      env: ${{ github.ref_name }}
+      image: idoc-core-api
+      ingress_allowed_paths: /api/identity /api/payments
+      dbcontexts: |
+        IdentityDbContext=identity
+      migration_paths: src/Modules/IDoc.Identity/Persistence/Migrations/
+      ef_project: src/Modules/IDoc.Identity/IDoc.Identity.csproj
+      ef_startup_project: src/Hosts/IDoc.Core.Api/IDoc.Core.Api.csproj
+      dockerfile: src/Hosts/IDoc.Core.Api/Dockerfile
+    secrets:
+      gh_app_id: ${{ secrets.IDOC_GH_APP_ID }}
+      gh_app_private_key: ${{ secrets.IDOC_GH_APP_PRIVATE_KEY }}

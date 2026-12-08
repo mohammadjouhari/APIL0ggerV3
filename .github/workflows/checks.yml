@@ -1,0 +1,19 @@
+name: checks
+
+on:
+  pull_request:
+    branches: [dev, stg, prod]
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          for ov in dev stg prod; do
+            kubectl kustomize "k8s/overlays/$ov" > /dev/null
+            echo "$ov renders OK"
+          done

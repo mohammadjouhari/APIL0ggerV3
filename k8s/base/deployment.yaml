@@ -1,0 +1,79 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: idoc-core-api
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: idoc-core-api
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: idoc-core-api
+    spec:
+      serviceAccountName: idoc-core-api
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1654
+        fsGroup: 1654
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: api
+          image: idoc-core-api
+          command: ["/bin/sh", "-c"]
+          args:
+            - >-
+              export ConnectionStrings__Identity="$(cat /mnt/secrets/identity-db-app)" &&
+              export Jwt__SigningKey="$(cat /mnt/secrets/jwt-signing-key)" &&
+              exec dotnet IDoc.Core.Api.dll
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: ASPNETCORE_FORWARDEDHEADERS_ENABLED
+              value: "true"
+            - name: DOTNET_BUNDLE_EXTRACT_BASE_DIR
+              value: /tmp
+            - name: TMPDIR
+              value: /tmp
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          startupProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 5
+            failureThreshold: 24
+          livenessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              memory: 512Mi
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            - name: secrets
+              mountPath: /mnt/secrets
+              readOnly: true
+      volumes:
+        - name: tmp
+          emptyDir: {}
+        - name: secrets
+          csi:
+            driver: secrets-store-gke.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: idoc-core-api

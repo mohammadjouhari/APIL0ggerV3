@@ -1,0 +1,82 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ../../base
+
+patches:
+  - target:
+      kind: ServiceAccount
+      name: idoc-core-api
+    patch: |-
+      - op: replace
+        path: /metadata/annotations/iam.gke.io~1gcp-service-account
+        value: idoc-dev-svc-core@idoc-dev-app-491721.iam.gserviceaccount.com
+  - target:
+      kind: ServiceAccount
+      name: idoc-core-api-migrate
+    patch: |-
+      - op: replace
+        path: /metadata/annotations/iam.gke.io~1gcp-service-account
+        value: idoc-dev-mig-core@idoc-dev-app-491721.iam.gserviceaccount.com
+  - target:
+      kind: SecretProviderClass
+      name: idoc-core-api
+    patch: |-
+      - op: replace
+        path: /spec/parameters/secrets
+        value: |
+          - resourceName: "projects/idoc-dev-app-491721/secrets/idoc-dev-identity-db-app/versions/latest"
+            path: "identity-db-app"
+          - resourceName: "projects/idoc-dev-app-491721/secrets/idoc-dev-jwt-signing-key/versions/latest"
+            path: "jwt-signing-key"
+  - target:
+      kind: SecretProviderClass
+      name: idoc-core-api-migrate
+    patch: |-
+      - op: replace
+        path: /spec/parameters/secrets
+        value: |
+          - resourceName: "projects/idoc-dev-app-491721/secrets/idoc-dev-identity-db-owner/versions/latest"
+            path: "identity-db-owner"
+  - target:
+      kind: Ingress
+      name: idoc-core-api
+    patch: |-
+      - op: replace
+        path: /spec/tls/0/hosts/0
+        value: api.dev.idoc-health.com
+      - op: replace
+        path: /spec/rules/0/host
+        value: api.dev.idoc-health.com
+  - target:
+      kind: NetworkPolicy
+      name: idoc-core-api
+    patch: |-
+      - op: replace
+        path: /spec/egress/0/to/0/ipBlock/cidr
+        value: 172.27.0.0/16
+  - target:
+      kind: NetworkPolicy
+      name: idoc-core-api-migrate
+    patch: |-
+      - op: replace
+        path: /spec/egress/0/to/0/ipBlock/cidr
+        value: 172.27.0.0/16
+  - patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: idoc-core-api
+      spec:
+        template:
+          spec:
+            containers:
+              - name: api
+                env:
+                  - name: ASPNETCORE_ENVIRONMENT
+                    value: Development
+                  - name: Auth__Authority
+                    value: http://idoc-core-api.idoc-apps.svc:8080
+                  - name: Jwt__Audience
+                    value: idoc-api

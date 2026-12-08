@@ -1,0 +1,16 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: idoc-core-api-migrate
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: idoc-core-api-migrate
+  policyTypes: ["Egress"]
+  egress:
+    - to:
+        - ipBlock:
+            cidr: OVERLAY-PATCHED/32
+      ports:
+        - port: 5432
+          protocol: TCP
