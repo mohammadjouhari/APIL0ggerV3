@@ -28,6 +28,12 @@ spec:
           env:
             - name: DOTNET_BUNDLE_EXTRACT_BASE_DIR
               value: /tmp
+            - name: Jwt__SigningKey
+              value: migration-placeholder-signing-key-not-used-000000
+            - name: Jwt__Audience
+              value: migration-placeholder
+            - name: ConnectionStrings__Identity
+              value: Host=localhost;Database=placeholder;Username=placeholder;Password=placeholder
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
