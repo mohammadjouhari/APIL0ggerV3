@@ -17,6 +17,7 @@ namespace IDoc.Core.Api.Controllers
     {
 
 
+
         // GET /api/identity/admin/users?page=1&pageSize=20&search=...&status=...
         [HttpGet]
         [ProducesResponseType(typeof(PagedResult<AdminUserSummaryResponse>), StatusCodes.Status200OK)]

@@ -7,6 +7,7 @@ namespace IDoc.Identity.Domain.Accounts;
 /// 
 internal sealed class Session : Entity
 {
+
     public Guid UserId { get; set; }
 
     /// <summary>The admin who signed in as <see cref="UserId"/>, when this is an impersonation session.</summary>

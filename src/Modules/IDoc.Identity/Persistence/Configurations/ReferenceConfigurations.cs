@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 namespace IDoc.Identity.Persistence.Configurations;
 
 
+
 internal sealed class CountryConfiguration : IEntityTypeConfiguration<Country>
 {
     // ISO 3166-1 alpha-2.

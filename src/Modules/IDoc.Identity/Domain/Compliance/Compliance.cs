@@ -1,6 +1,7 @@
 using System.Net;
 using IDoc.BuildingBlocks.Domain;
 
+
 namespace IDoc.Identity.Domain.Compliance;
 
 /// <summary>One published version of the terms or privacy policy in one language.</summary>

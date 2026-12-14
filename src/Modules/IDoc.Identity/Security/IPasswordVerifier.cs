@@ -7,6 +7,7 @@ namespace IDoc.Identity.Security
 
 {
     internal interface IPasswordVerifier
+
     {
         bool Verify(User user, string providedPassword);
     }

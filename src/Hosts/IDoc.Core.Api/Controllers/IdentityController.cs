@@ -14,6 +14,7 @@ namespace IDoc.Core.Api.Controllers;
 [ApiController]
 [Route("api/identity")]
 
+
 public sealed class IdentityController : ControllerBase
 {
     private readonly IIdentityAuthService _identityAuthService;

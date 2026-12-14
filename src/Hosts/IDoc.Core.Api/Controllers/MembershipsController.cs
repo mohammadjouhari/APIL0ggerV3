@@ -10,6 +10,7 @@ namespace IDoc.Core.Api.Controllers
     [ApiController]
     [Authorize]
     [Route("api/memberships")]
+
     public sealed class MembershipsController(IMembershipService membershipService) : ControllerBase
     {
 

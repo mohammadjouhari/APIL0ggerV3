@@ -7,6 +7,7 @@ namespace IDoc.Identity.Domain.People;
 /// A link is ended with <see cref="ValidTo"/> rather than deleted.
 /// </summary>
 /// 
+
 internal sealed class UserPersonLink : AuditableEntity
 {
     public Guid UserId { get; set; }

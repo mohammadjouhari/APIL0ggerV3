@@ -10,6 +10,7 @@ using IDoc.Identity.Security;
 using Microsoft.EntityFrameworkCore;
 namespace IDoc.Identity.Services
 {
+
     public interface IAdminUserService
 
     {

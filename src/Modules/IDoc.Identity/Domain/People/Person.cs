@@ -1,5 +1,6 @@
 using IDoc.BuildingBlocks.Domain;
 
+
 namespace IDoc.Identity.Domain.People;
 
 /// <summary>

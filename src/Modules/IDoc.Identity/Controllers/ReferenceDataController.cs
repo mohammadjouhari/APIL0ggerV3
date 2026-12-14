@@ -7,6 +7,7 @@ namespace IDoc.Identity.Controllers;
 [ApiController]
 [Route("api/identity")]
 
+
 [Tags("identity")]
 public sealed class ReferenceDataController(IReferenceDataService referenceData) : ControllerBase
 {

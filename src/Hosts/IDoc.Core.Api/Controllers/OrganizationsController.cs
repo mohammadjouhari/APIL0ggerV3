@@ -15,6 +15,7 @@ public sealed class OrganizationsController(IOrganizationService organizationSer
 {
     [HttpGet]
 
+
     public async Task<ActionResult<PagedOrganizationsResponse>> List(
         [FromQuery] int page = 1,
         [FromQuery] int pageSize = 20,

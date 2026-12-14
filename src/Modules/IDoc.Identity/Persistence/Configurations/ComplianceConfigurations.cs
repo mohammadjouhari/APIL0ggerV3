@@ -8,6 +8,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 namespace IDoc.Identity.Persistence.Configurations;
 
 
+
 internal sealed class LegalDocumentConfiguration : IEntityTypeConfiguration<LegalDocument>
 {
     public void Configure(EntityTypeBuilder<LegalDocument> builder)

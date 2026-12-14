@@ -7,6 +7,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 
+
 namespace IDoc.Identity.Persistence.Configurations;
 
 internal sealed class RoleConfiguration : IEntityTypeConfiguration<Role>

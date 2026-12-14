@@ -2,6 +2,7 @@ using IDoc.BuildingBlocks.Domain;
 
 namespace IDoc.Identity.Domain.Organizations;
 
+
 /// <summary>A clinic, pharmacy, lab, or iDoc itself. <see cref="ParentId"/> links a branch to its group.</summary>
 internal sealed class Organization : AuditableEntity
 {

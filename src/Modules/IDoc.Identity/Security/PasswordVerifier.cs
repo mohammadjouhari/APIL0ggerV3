@@ -9,6 +9,7 @@ namespace IDoc.Identity.Security
 {
     internal sealed class PasswordVerifier : IPasswordVerifier
     {
+
         private readonly IPasswordHasher<User> _passwordHasher;
 
         public PasswordVerifier(IPasswordHasher<User> passwordHasher)
