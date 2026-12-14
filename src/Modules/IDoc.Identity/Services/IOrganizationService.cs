@@ -5,6 +5,7 @@ using IDoc.Identity.Persistence;
 using Microsoft.EntityFrameworkCore;
 
 
+
 namespace IDoc.Identity.Services
 {
     public interface IOrganizationService

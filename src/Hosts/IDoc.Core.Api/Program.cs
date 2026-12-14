@@ -16,6 +16,7 @@ builder.Services.AddSwaggerGen(options =>
 {
     options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
+
         Name = "Authorization",
         Description = "Enter your JWT access token",
         In = ParameterLocation.Header,

@@ -13,6 +13,7 @@ namespace IDoc.Identity.Persistence;
 
 internal sealed class IdentityDbContext(DbContextOptions<IdentityDbContext> options) : DbContext(options)
 {
+
     public const string Schema = "identity";
 
     public DbSet<User> Users => Set<User>();

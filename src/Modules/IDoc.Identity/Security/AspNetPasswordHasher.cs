@@ -9,6 +9,7 @@ namespace IDoc.Identity.Security
 {
     internal interface IPasswordHasher
     {
+
         string HashAlgorithmName { get; }
         string Hash(string plainPassword);
         bool Verify(string passwordHash, string plainPassword);

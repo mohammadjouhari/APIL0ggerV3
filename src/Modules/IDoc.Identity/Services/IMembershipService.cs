@@ -8,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
 
+
 namespace IDoc.Identity.Services
 {
     public interface IMembershipService

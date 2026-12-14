@@ -9,6 +9,7 @@ internal sealed class Country
 }
 
 
+
 internal sealed class IdentifierType
 {
     public const string NationalId = "national_id";
