@@ -6,6 +6,7 @@ namespace IDoc.Identity.Domain.People;
 /// Lets a user act for a person: themselves (<c>self</c>) or a family member.
 /// A link is ended with <see cref="ValidTo"/> rather than deleted.
 /// </summary>
+/// 
 internal sealed class UserPersonLink : AuditableEntity
 {
     public Guid UserId { get; set; }

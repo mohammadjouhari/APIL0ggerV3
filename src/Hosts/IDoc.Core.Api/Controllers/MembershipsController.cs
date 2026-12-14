@@ -12,15 +12,18 @@ namespace IDoc.Core.Api.Controllers
     [Route("api/memberships")]
     public sealed class MembershipsController(IMembershipService membershipService) : ControllerBase
     {
+
         [HttpPost]
         [ProducesResponseType(typeof(MembershipResponse), StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status409Conflict)]
+
         public async Task<IActionResult> Create(
             [FromBody] CreateMembershipRequest request,
             CancellationToken cancellationToken)
         {
+
             var actorId = GetActorId(User);
             var result = await membershipService.CreateAsync(request, actorId, cancellationToken);
 

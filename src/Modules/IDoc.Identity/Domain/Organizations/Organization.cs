@@ -14,6 +14,7 @@ internal sealed class Organization : AuditableEntity
     public List<OrganizationIdentifier> Identifiers { get; } = [];
 }
 
+
 internal enum OrganizationStatus
 {
     Pending,

@@ -13,6 +13,7 @@ internal sealed class LegalDocument : Entity
     public string ContentUrl { get; set; } = null!;
 }
 
+
 internal enum LegalDocumentType
 {
     Terms,

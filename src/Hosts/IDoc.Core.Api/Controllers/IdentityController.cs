@@ -10,6 +10,7 @@ using System.Security.Claims;
 
 namespace IDoc.Core.Api.Controllers;
 
+
 [ApiController]
 [Route("api/identity")]
 public sealed class IdentityController : ControllerBase
@@ -20,6 +21,7 @@ public sealed class IdentityController : ControllerBase
     private readonly IPlatformAdminService _platformAdminService;
 
     ISecurityEventQueryService _securityEventQueryService;
+
 
     public IdentityController(IIdentityAuthService identityAuthService, IFamilyLinkService familyLinkService, IPlatformAdminService platformAdminService, ISecurityEventQueryService securityEventQueryService)
     {
@@ -53,6 +55,7 @@ public sealed class IdentityController : ControllerBase
         [FromBody] RefreshTokenRequest request,
         CancellationToken ct)
     {
+
         var (ip, userAgent) = GetRequestMetadata();
         var result = await _identityAuthService.RefreshAsync(request, ip, userAgent, ct);
 
