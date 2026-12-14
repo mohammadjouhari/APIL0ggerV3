@@ -10,6 +10,7 @@ using System.Collections.Generic;
 using System.Text;
 
 namespace IDoc.Identity.Services
+
 {
     public interface IFamilyLinkService
     {

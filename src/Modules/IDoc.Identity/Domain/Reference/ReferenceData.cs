@@ -8,6 +8,7 @@ internal sealed class Country
     public string IsoCode { get; set; } = null!;
 }
 
+
 internal sealed class IdentifierType
 {
     public const string NationalId = "national_id";

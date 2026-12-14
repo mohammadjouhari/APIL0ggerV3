@@ -6,6 +6,7 @@ namespace IDoc.Identity.Domain.People;
 /// A human: a patient, a family member, or a staff member. Other modules key their
 /// records by <see cref="Entity.Id"/>, which never changes even when the person later gets their own login.
 /// </summary>
+/// 
 internal sealed class Person : AuditableEntity
 {
     public DateOnly? BirthDate { get; set; }

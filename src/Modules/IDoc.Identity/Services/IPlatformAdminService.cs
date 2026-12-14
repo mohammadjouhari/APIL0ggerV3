@@ -7,6 +7,7 @@ using IDoc.Identity.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using System.Net;
+
 using System.Text.Json;
 namespace IDoc.Identity.Services
 {

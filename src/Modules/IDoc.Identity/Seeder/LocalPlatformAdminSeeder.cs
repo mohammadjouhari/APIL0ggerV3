@@ -10,6 +10,7 @@ using Microsoft.EntityFrameworkCore;
 using IDoc.Identity.Security;
 
 namespace IDoc.Identity.Seeder
+
 {
     internal static class LocalPlatformAdminSeeder
     {

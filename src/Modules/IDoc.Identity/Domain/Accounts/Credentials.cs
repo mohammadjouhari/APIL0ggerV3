@@ -2,6 +2,7 @@ using IDoc.BuildingBlocks.Domain;
 
 namespace IDoc.Identity.Domain.Accounts;
 
+
 internal sealed class PasswordCredential
 {
     public Guid UserId { get; set; }

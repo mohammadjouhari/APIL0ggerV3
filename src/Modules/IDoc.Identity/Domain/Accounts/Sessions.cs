@@ -4,6 +4,7 @@ using IDoc.BuildingBlocks.Domain;
 namespace IDoc.Identity.Domain.Accounts;
 
 /// <summary>One sign-in on one device.</summary>
+/// 
 internal sealed class Session : Entity
 {
     public Guid UserId { get; set; }

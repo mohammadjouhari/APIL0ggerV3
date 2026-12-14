@@ -11,6 +11,7 @@ using Microsoft.EntityFrameworkCore;
 namespace IDoc.Identity.Services
 {
     public interface IAdminUserService
+
     {
         Task<PagedResult<AdminUserSummaryResponse>> ListAsync(
             int page,

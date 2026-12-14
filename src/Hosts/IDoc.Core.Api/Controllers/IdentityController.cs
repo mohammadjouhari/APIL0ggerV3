@@ -21,6 +21,7 @@ public sealed class IdentityController : ControllerBase
 
     ISecurityEventQueryService _securityEventQueryService;
 
+
     public IdentityController(IIdentityAuthService identityAuthService, IFamilyLinkService familyLinkService, IPlatformAdminService platformAdminService, ISecurityEventQueryService securityEventQueryService)
     {
         _identityAuthService = identityAuthService;

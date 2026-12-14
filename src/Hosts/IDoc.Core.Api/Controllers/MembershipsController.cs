@@ -12,6 +12,7 @@ namespace IDoc.Core.Api.Controllers
     [Route("api/memberships")]
     public sealed class MembershipsController(IMembershipService membershipService) : ControllerBase
     {
+
         [HttpPost]
         [ProducesResponseType(typeof(MembershipResponse), StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]

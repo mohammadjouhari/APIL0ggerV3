@@ -16,6 +16,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 
+
 namespace IDoc.Identity.Services;
 
 internal sealed class IdentityAuthService : IIdentityAuthService

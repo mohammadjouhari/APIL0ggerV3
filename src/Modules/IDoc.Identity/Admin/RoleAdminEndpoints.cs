@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.EntityFrameworkCore;
 
+
 namespace IDoc.Identity.Admin;
 
 internal static class RoleAdminEndpoints

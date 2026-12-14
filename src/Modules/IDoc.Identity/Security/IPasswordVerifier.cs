@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Text;
 
 namespace IDoc.Identity.Security
+
 {
     internal interface IPasswordVerifier
     {

@@ -10,6 +10,7 @@ namespace IDoc.Core.Api.Controllers;
 [ApiController]
 [Authorize]
 [Route("api/[controller]")]
+
 public sealed class OrganizationsController(IOrganizationService organizationService) : ControllerBase
 {
     [HttpGet]

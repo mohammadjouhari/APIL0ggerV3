@@ -3,6 +3,7 @@ using IDoc.BuildingBlocks.Domain;
 namespace IDoc.Identity.Domain.Accounts;
 
 /// <summary>A login account. The human it belongs to is a <see cref="People.Person"/>.</summary>
+/// 
 internal sealed class User : AuditableEntity
 {
     public UserStatus Status { get; set; } = UserStatus.Pending;

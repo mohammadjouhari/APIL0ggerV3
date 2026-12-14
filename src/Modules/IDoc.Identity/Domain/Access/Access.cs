@@ -3,6 +3,7 @@ using IDoc.Contracts.Identity;
 
 namespace IDoc.Identity.Domain.Access;
 
+
 internal sealed class Role : Entity
 {
     public const string PlatformAdmin = PlatformRoles.Admin;

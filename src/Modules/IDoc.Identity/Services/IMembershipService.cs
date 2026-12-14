@@ -7,6 +7,7 @@ using IDoc.Identity.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
+
 namespace IDoc.Identity.Services
 {
     public interface IMembershipService

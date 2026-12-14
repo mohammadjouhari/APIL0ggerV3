@@ -3,6 +3,7 @@ using IDoc.BuildingBlocks.Domain;
 namespace IDoc.Identity.Domain.Accounts;
 
 /// <summary>An email address or phone number a user signs in with or is reached at.</summary>
+/// 
 internal sealed class UserContact : AuditableEntity
 {
     public Guid UserId { get; set; }
