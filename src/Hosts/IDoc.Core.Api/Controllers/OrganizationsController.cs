@@ -14,6 +14,7 @@ namespace IDoc.Core.Api.Controllers;
 public sealed class OrganizationsController(IOrganizationService organizationService) : ControllerBase
 {
     [HttpGet]
+
     public async Task<ActionResult<PagedOrganizationsResponse>> List(
         [FromQuery] int page = 1,
         [FromQuery] int pageSize = 20,

@@ -12,6 +12,7 @@ namespace IDoc.Core.Api.Controllers
     [Route("api/identity/admin/users")]
     [Authorize(Policy = AuthPolicies.PlatformAdmin)]
     [Tags("Admin Users")]
+
     public sealed class AdminUsersController(IAdminUserService adminUserService) : ControllerBase
     {
 

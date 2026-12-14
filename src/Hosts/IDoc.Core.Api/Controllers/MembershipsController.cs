@@ -23,6 +23,7 @@ namespace IDoc.Core.Api.Controllers
             [FromBody] CreateMembershipRequest request,
             CancellationToken cancellationToken)
         {
+
             var actorId = GetActorId(User);
             var result = await membershipService.CreateAsync(request, actorId, cancellationToken);
 

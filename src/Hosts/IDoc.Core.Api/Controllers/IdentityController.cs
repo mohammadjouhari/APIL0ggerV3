@@ -10,6 +10,7 @@ using System.Security.Claims;
 
 namespace IDoc.Core.Api.Controllers;
 
+
 [ApiController]
 [Route("api/identity")]
 public sealed class IdentityController : ControllerBase

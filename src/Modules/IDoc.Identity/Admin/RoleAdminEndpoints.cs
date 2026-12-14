@@ -10,6 +10,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace IDoc.Identity.Admin;
 
+
 internal static class RoleAdminEndpoints
 {
     public static void Map(RouteGroupBuilder routes)
