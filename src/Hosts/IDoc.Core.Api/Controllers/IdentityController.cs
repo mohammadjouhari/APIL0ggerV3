@@ -53,6 +53,7 @@ public sealed class IdentityController : ControllerBase
         [FromBody] RefreshTokenRequest request,
         CancellationToken ct)
     {
+
         var (ip, userAgent) = GetRequestMetadata();
         var result = await _identityAuthService.RefreshAsync(request, ip, userAgent, ct);
 
