@@ -15,9 +15,6 @@ namespace IDoc.Core.Api.Controllers
 
     public sealed class AdminUsersController(IAdminUserService adminUserService) : ControllerBase
     {
-
-
-
         // GET /api/identity/admin/users?page=1&pageSize=20&search=...&status=...
         [HttpGet]
         [ProducesResponseType(typeof(PagedResult<AdminUserSummaryResponse>), StatusCodes.Status200OK)]

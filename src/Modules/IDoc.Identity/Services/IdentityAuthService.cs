@@ -11,6 +11,7 @@ using Microsoft.IdentityModel.Tokens;
 using System.Globalization;
 using System.IdentityModel.Tokens.Jwt;
 using System.Net;
+using System.Net.NetworkInformation;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
@@ -353,11 +354,6 @@ internal sealed class IdentityAuthService : IIdentityAuthService
 
 
         var email = user.Contacts.FirstOrDefault(c => c.Channel == ContactChannel.Email)?.Value;
-
-        
-
-
-
         var claims = new List<Claim>
         {
             new(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
@@ -479,6 +475,11 @@ internal sealed class IdentityAuthService : IIdentityAuthService
         {
             return null;
         }
+        var user = await _dbContext.Users
+              .AsNoTracking()
+              .Where(u => u.Id == userId && u.DeletedAt == null)
+              .Select(u => new { u.Id, u.Status })
+              .FirstOrDefaultAsync(ct);
 
         var personIds = await _dbContext.UserPersonLinks
             .AsNoTracking()
@@ -507,11 +508,15 @@ internal sealed class IdentityAuthService : IIdentityAuthService
             .OrderBy(role => role)
             .ToListAsync(ct);
 
-        return new CurrentUserResponse(
-            UserId: userId,
-            PersonName: personName?.Trim() ?? string.Empty,
-            Roles: roles
-        );
+             return new CurrentUserResponse(
+                userId: userId,
+                Id: user.Id,
+                Status: "",
+                PersonName: personName?.Trim() ?? string.Empty,
+                Names: new List<UserNameDto>(),
+                OrganizationRoles: new List<UserOrganizationRoleDto>(),
+                Roles: roles
+            );
     }
 
     private static string GenerateSecureRefreshToken() =>

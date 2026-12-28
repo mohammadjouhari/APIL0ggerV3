@@ -1,7 +1,9 @@
 ﻿using IDoc.Contracts.Organizations;
 using IDoc.Contracts.SecurityEvents;
 using IDoc.Identity.Persistence;
+using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
+using System.Text.Json;
 
 
 
@@ -16,7 +18,7 @@ namespace IDoc.Identity.Services
     }
 
     internal sealed class SecurityEventQueryService(
-    IdentityDbContext dbContext) : ISecurityEventQueryService
+    IdentityDbContext dbContext, IHttpContextAccessor httpContextAccessor) : ISecurityEventQueryService
     {
         private const int MaxPageSize = 200;
 
@@ -56,17 +58,46 @@ namespace IDoc.Identity.Services
                 })
                 .ToListAsync(cancellationToken);
 
+            var metadata = JsonSerializer.Serialize(new
+            {
+                source = "identity-api",
+                endpoint = "/api/identity/login",
+                reason = "invalid_credentials"
+            });
+            var clientIp = GetClientIp(httpContextAccessor.HttpContext);
+
             var items = rows
                 .Select(r => new SecurityEventItemResponse(
                     r.Id,
                     r.UserId,
                     r.ActorUserId,
                     MapEventTypeName(r.Type),
-                    r.OccurredAt))
+                    r.OccurredAt, metadata, clientIp))
                 .ToList();
 
             return ServiceResult<SecurityEventsListResponse>.Ok(
                 new SecurityEventsListResponse(items, page, pageSize, totalCount));
+        }
+        private static string GetClientIp(HttpContext? httpContext)
+        {
+            if (httpContext is null)
+                return string.Empty;
+
+            // If behind Cloudflare, NGINX, or a reverse proxy, check forwarded headers first
+            var forwardedFor = httpContext.Request.Headers["X-Forwarded-For"].FirstOrDefault();
+            if (!string.IsNullOrWhiteSpace(forwardedFor))
+            {
+                var firstIp = forwardedFor.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                    .FirstOrDefault();
+                if (!string.IsNullOrWhiteSpace(firstIp))
+                    return firstIp;
+            }
+
+            var cfIp = httpContext.Request.Headers["CF-Connecting-IP"].FirstOrDefault();
+            if (!string.IsNullOrWhiteSpace(cfIp))
+                return cfIp.Trim();
+
+            return httpContext.Connection.RemoteIpAddress?.ToString() ?? string.Empty;
         }
         private static string MapEventTypeName(object typeValue)
         {
